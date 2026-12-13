@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared USDT Pairs — BigONE vs Binance vs Bybit</title>
+<style>
+  :root{
+    --bg:#0b1021; --panel:#141b33; --panel2:#1c2544; --text:#e8eaf6; --muted:#94a3b8;
+    --accent:#22d3ee; --accent2:#a855f7; --green:#34d399; --red:#fb7185; --border:#2d3a66;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 10% -10%, #16204a, transparent),var(--bg);
+    color:var(--text);line-height:1.5;padding:24px;min-height:100vh;
+  }
+  .wrap{max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+  h1{font-size:20px;letter-spacing:-.4px;display:flex;align-items:center;gap:10px}
+  h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  h1 small{color:var(--muted);font-weight:400;font-size:12px}
+
+  .tabs{display:flex;gap:8px;margin-bottom:12px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:6px;width:fit-content}
+  .tab{appearance:none;border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:600;
+    padding:9px 22px;border-radius:10px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:8px}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:linear-gradient(135deg,var(--accent),#3b82f6);color:#0b1021;box-shadow:0 0 16px rgba(34,211,238,.35)}
+  .tab .tab-sub{font-size:10px;font-weight:700;letter-spacing:.5px;opacity:.75;border:1px solid currentColor;
+    padding:1px 6px;border-radius:999px}
+
+  .status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .chip.ok{color:var(--green);border-color:rgba(52,211,153,.35)}
+  .chip.bad{color:var(--red);border-color:rgba(251,113,133,.35)}
+  .chip .led{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;box-shadow:0 0 6px currentColor}
+  .chip .led.pulse{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin-bottom:10px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+  label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+  button{appearance:none;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;
+    color:#0b1021;background:var(--accent);cursor:pointer;transition:filter .2s,box-shadow .2s,transform .05s}
+  button:hover{filter:brightness(1.12);box-shadow:0 0 14px rgba(34,211,238,.35)}
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.5;cursor:not-allowed;filter:none;box-shadow:none}
+  input.search{flex:1;min-width:200px;background:#0f1632;border:1px solid var(--border);color:var(--text);
+    padding:8px 12px;border-radius:10px;font-size:13px}
+  input.search:focus{outline:none;border-color:var(--accent)}
+  select{background:#0f1632;border:1px solid var(--border);color:var(--text);padding:8px 10px;
+    border-radius:10px;font-size:13px;cursor:pointer}
+  select:focus{outline:none;border-color:var(--accent)}
+  a.price{color:var(--text);text-decoration:none;border-bottom:1px dotted rgba(148,163,184,.5)}
+  a.price:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  #count{margin-left:auto}
+
+  .sources{font-size:11.5px;color:var(--muted);margin:0 2px 14px;line-height:1.9}
+  .sources code{background:#0f1632;padding:1px 6px;border-radius:6px;border:1px solid var(--border);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#cbd5e1}
+  .sources a{color:var(--accent);text-decoration:none;border-bottom:1px dotted rgba(34,211,238,.5)}
+  .sources a:hover{border-bottom-style:solid}
+
+  .stats{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .stat{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+  .stat .v{font-size:22px;font-weight:700;margin-top:4px}
+  .stat .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+    padding:10px 14px;font-weight:600}
+  td{padding:12px 14px;font-size:14px}
+  tbody tr{background:var(--panel);transition:background .15s}
+  tbody tr:hover{background:var(--panel2)}
+  tbody tr td:first-child{border-radius:12px 0 0 12px}
+  tbody tr td:last-child{border-radius:0 12px 12px 0}
+  .pair{font-weight:700;letter-spacing:.2px}
+  .pair .base{color:var(--text)}
+  .pair .quote{color:var(--muted);font-weight:600}
+  .exch{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;
+    border-radius:999px;margin-right:6px;vertical-align:1px}
+  .exch.bo{color:var(--accent2);border:1px solid rgba(168,85,247,.4)}
+  .exch.bn{color:var(--accent);border:1px solid rgba(34,211,238,.4)}
+  .exch.by{color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+  .price{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+  .spread{font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .spread.up{color:var(--green)}
+  .spread.down{color:var(--red)}
+  .spread.eq{color:var(--muted)}
+  .cheap{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;
+    text-transform:uppercase;letter-spacing:.3px}
+  .cheap.binance{background:rgba(34,211,238,.15);color:var(--accent);border:1px solid rgba(34,211,238,.35)}
+  .cheap.bigone{background:rgba(168,85,247,.15);color:var(--accent2);border:1px solid rgba(168,85,247,.35)}
+  .cheap.bybit{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.35)}
+  .cheap.eq{background:rgba(148,163,184,.15);color:var(--muted);border:1px solid rgba(148,163,184,.35)}
+  #table.hide-bo .col-bo,#table.hide-bn .col-bn,#table.hide-by .col-by{display:none}
+
+  .empty,.error{text-align:center;padding:44px 24px;color:var(--muted);border:1px dashed var(--border);
+    border-radius:16px;background:var(--panel)}
+  .error .hint{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.8}
+  .error code{background:#0f1632;padding:1px 6px;border-radius:6px;border:1px solid var(--border)}
+  .error .detail{margin-top:10px;font-family:ui-monospace,monospace;font-size:12px;color:var(--red);
+    background:#0f1632;padding:8px 12px;border-radius:8px;border:1px solid var(--border);white-space:pre-wrap}
+  .muted{color:var(--muted);font-size:12.5px}
+  .spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.25);
+    border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media (max-width:680px){
+    body{padding:14px}
+    header{flex-direction:column;align-items:flex-start}
+    .controls{flex-direction:column;align-items:stretch}
+    input.search{min-width:auto}
+    #count{margin-left:0}
+    th,td{padding:8px 10px}
+    .price,.spread{font-size:12px}
+    .tab{padding:8px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="dot"></span>Shared USDT Pairs <small>BigONE ⟷ Binance ⟷ Bybit</small></h1>
+    <div id="updated" class="muted">—</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="spot">Spot <span class="tab-sub">USDT</span></button>
+    <button class="tab" data-tab="futures">Futures <span class="tab-sub">USDT-M</span></button>
+  </div>
+
+  <div class="status">
+    <span class="chip" id="chipBinance"><span class="led"></span>Binance — waiting</span>
+    <span class="chip" id="chipBigone"><span class="led"></span>BigONE — waiting</span>
+    <span class="chip" id="chipBybit"><span class="led"></span>Bybit — waiting</span>
+    <span class="chip" id="chipToken"><span class="led"></span>Token check — waiting</span>
+    <span class="chip" id="chipActivity"><span class="led"></span>Activity — waiting</span>
+    <span class="chip" id="chipMode"><span class="led"></span>Live</span>
+  </div>
+
+  <div class="controls">
+    <button id="btnRefresh">↻ Refresh</button>
+    <label><input type="checkbox" id="chkAuto" checked> Auto-refresh (10s)</label>
+    <label><input type="checkbox" id="chkOutliers" checked> Hide outliers &gt;50%</label>
+    <input type="text" id="search" class="search" placeholder="Filter pairs (e.g. BTC)">
+    <select id="sortSpread" title="Sort by spread">
+      <option value="abs-desc">Spread: biggest gap</option>
+      <option value="spread-desc">Spread: biggest gap</option>
+      <option value="spread-asc">Spread: smallest gap</option>
+      <option value="pair-asc">Pair A → Z</option>
+    </select>
+    <label>Exchanges
+      <select id="exSel" title="Compare only these exchanges (pairs must be on all selected)">
+        <option value="bo,bn,by">All 3 exchanges</option>
+        <option value="bo,bn">BigONE + Binance</option>
+        <option value="bo,by">BigONE + Bybit</option>
+        <option value="bn,by">Binance + Bybit</option>
+      </select>
+    </label>
+    <span id="count" class="muted">—</span>
+  </div>
+
+  <div class="sources" id="sources"></div>
+
+  <div class="stats" id="stats" style="display:none">
+    <div class="stat"><div class="l">Shared pairs</div><div class="v" id="statCommon">0</div></div>
+    <div class="stat"><div class="l">Biggest spread</div><div class="v" id="statSpread">—</div></div>
+    <div class="stat" id="statBoxBinance"><div class="l">Cheaper on Binance</div><div class="v" id="statBinance">0</div></div>
+    <div class="stat" id="statBoxBigone"><div class="l">Cheaper on BigONE</div><div class="v" id="statBigone">0</div></div>
+    <div class="stat" id="statBoxBybit"><div class="l">Cheaper on Bybit</div><div class="v" id="statBybit">0</div></div>
+  </div>
+
+  <div id="empty" class="empty" style="display:none">
+    <div>No shared USDT pairs found in the current data.</div>
+    <div class="hint">Only same-token pairs listed on every selected exchange that traded in the last 5 minutes are listed. If this is unexpected, click <b>Refresh</b>.</div>
+  </div>
+
+  <div id="error" class="error" style="display:none">
+    <div id="errorMsg">Unable to load data.</div>
+    <div class="detail" id="errorDetail"></div>
+    <div class="hint">
+      This page must be served by the local Node server so it can fetch the exchange APIs without browser CORS.
+      Run <code>node server.js</code> in the project folder, then open <code>http://localhost:8080/</code>.
+    </div>
+  </div>
+
+  <table id="table" style="display:none">
+    <thead>
+      <tr>
+        <th>Pair</th>
+        <th class="col-bo" style="text-align:right">BigONE</th>
+        <th class="col-bn" style="text-align:right">Binance</th>
+        <th class="col-by" style="text-align:right">Bybit</th>
+        <th style="text-align:right" title="Highest minus lowest price across the exchanges, divided by the lowest price">Spread (max−min)</th>
+        <th style="text-align:right">Cheapest on</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- tiny helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const num = x => { const n = parseFloat(x); return Number.isFinite(n) ? n : null; };
+const money = n => {
+  if (n === null || n === undefined) return '—';
+  if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  if (n >= 1)    return n.toLocaleString(undefined, { maximumFractionDigits: 5 });
+  if (n >= 0.01) return n.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+  return n.toPrecision(4);
+};
+const marketLabel = t => (t === 'spot' ? 'Spot' : 'Futures');
+
+/* Exchange selection: bo BigONE, bn Binance, by Bybit (at least two). */
+const EX_ORDER = ['bo', 'bn', 'by'];
+const EX_NAMES = { bo: 'BigONE', bn: 'Binance', by: 'Bybit' };
+const EX_CHIP = { bo: 'chipBigone', bn: 'chipBinance', by: 'chipBybit' };
+const EX_ALIASES = { bo: 'bo', bn: 'bn', by: 'by', bigone: 'bo', binance: 'bn', bybit: 'by' };
+function parseExchanges(raw) {
+  if (!raw) return [...EX_ORDER];
+  const wanted = new Set();
+  for (const part of String(raw).toLowerCase().split(/[^a-z]+/)) {
+    const code = EX_ALIASES[part];
+    if (code) wanted.add(code);
+  }
+  const sel = EX_ORDER.filter(c => wanted.has(c));
+  return sel.length >= 2 ? sel : [...EX_ORDER];
+}
+
+const state = {
+  tab: location.hash === '#futures' ? 'futures' : 'spot',
+  exchanges: parseExchanges(new URLSearchParams(location.search).get('ex')),
+  loading: false,
+  data: {
+    spot:    { d: null, error: null },
+    futures: { d: null, error: null },
+  },
+};
+
+/* ---------------- ui helpers (getElementById to avoid selector bugs) ---------------- */
+function setChip(id, kind, label, note) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'chip ' + (kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : '');
+  el.innerHTML = '<span class="led ' + (kind === 'ok' ? 'pulse' : '') + '"></span>' + label +
+    (note ? ' · ' + note : '');
+}
+
+function show(section) {
+  $('#empty').style.display = section === 'empty' ? 'block' : 'none';
+  $('#error').style.display = section === 'error' ? 'block' : 'none';
+  $('#table').style.display = section === 'table' ? 'table' : 'none';
+  $('#stats').style.display = section === 'table' ? 'flex' : 'none';
+}
+
+function exQuery() { return state.exchanges.join(','); }
+
+function updateSources() {
+  const spot = state.tab === 'spot';
+  const raw = (spot ? '/api/combined/spot' : '/api/combined/futures') + '?ex=' + exQuery();
+  const sel = new Set(state.exchanges);
+  const seg = {
+    bo: spot
+      ? 'BigONE spot: <code>api.big.one/api/v3/asset_pairs/tickers</code>'
+      : 'BigONE futures: <code>api.big.one/api/contract/v2/instruments</code>',
+    bn: spot
+      ? 'Binance spot: <code>api.binance.com/api/v3/ticker/price</code> (USDT pairs via <code>exchangeInfo</code>)'
+      : 'Binance futures: <code>fapi.binance.com/fapi/v1/ticker/price</code> (USDT-M perpetuals)',
+    by: spot
+      ? 'Bybit spot: <code>api.bybit.com/v5/market/tickers?category=spot</code>'
+      : 'Bybit linear: <code>api.bybit.com/v5/market/tickers?category=linear</code> (LinearPerpetual only)',
+  };
+  const names = state.exchanges.map(c => EX_NAMES[c]).join(' + ');
+  const activityText = spot
+    ? 'only pairs traded in the last 5 min on every selected exchange'
+    : 'last trade ≤5 min where public' + (sel.has('bo') ? '; BigONE uses 24h volume &gt; 0' : '');
+  $('#sources').innerHTML =
+    state.exchanges.map(c => seg[c]).join(' &nbsp;·&nbsp; ') +
+    ' &nbsp;·&nbsp; token identity checked across selected exchanges (' + names + ')' +
+    ' &nbsp;·&nbsp; ' + activityText +
+    ' &nbsp;·&nbsp; <a href="' + raw + '" target="_blank" rel="noopener">view matched JSON</a>';
+}
+
+/* ---------------- data ---------------- */
+async function getJson(path) {
+  const res = await fetch(path, { cache: 'no-store' });
+  const text = await res.text();
+  let j = null;
+  try { j = JSON.parse(text); } catch { /* not json */ }
+  if (!res.ok) throw new Error((j && j.error) || ('HTTP ' + res.status));
+  if (!j) throw new Error('Invalid JSON from ' + path);
+  return j;
+}
+
+async function load() {
+  if (state.loading) return;
+  setBusy(true);
+  const q = '?ex=' + exQuery();
+  const [s, f] = await Promise.allSettled([
+    getJson('/api/combined/spot' + q),
+    getJson('/api/combined/futures' + q),
+  ]);
+  state.data.spot = s.status === 'fulfilled'
+    ? { d: s.value, error: null }
+    : { d: null, error: s.reason };
+  state.data.futures = f.status === 'fulfilled'
+    ? { d: f.value, error: null }
+    : { d: null, error: f.reason };
+  setBusy(false);
+  render();
+}
+
+function setBusy(b) {
+  state.loading = b;
+  const btn = $('#btnRefresh');
+  if (btn) btn.disabled = b;
+  if (b) {
+    setChip('chipBinance', '', 'Binance', '<span class="spinner"></span>');
+    setChip('chipBigone', '', 'BigONE', '<span class="spinner"></span>');
+    setChip('chipBybit', '', 'Bybit', '<span class="spinner"></span>');
+    const mode = document.getElementById('chipMode');
+    if (mode) { mode.className = 'chip'; mode.innerHTML = '<span class="led pulse"></span>Loading'; }
+  }
+}
+
+/* ---------------- render ---------------- */
+function sortRows(rows) {
+  const mode = ($('#sortSpread') || {}).value || 'abs-desc';
+  if (mode === 'spread-desc') rows.sort((a, b) => b.spread - a.spread);
+  else if (mode === 'spread-asc') rows.sort((a, b) => a.spread - b.spread);
+  else if (mode === 'pair-asc') rows.sort((a, b) => a.pair.localeCompare(b.pair));
+  else rows.sort((a, b) => Math.abs(b.spread) - Math.abs(a.spread));
+  return rows;
+}
+
+function render() {
+  updateSources();
+  const pack = state.data[state.tab];
+  const tbody = $('#tbody');
+  tbody.innerHTML = '';
+
+  const mode = document.getElementById('chipMode');
+  if (mode) { mode.className = 'chip ok'; mode.innerHTML = '<span class="led pulse"></span>Live'; }
+
+  if (!pack || !pack.d) {
+    const selErr = new Set(state.exchanges);
+    for (const code of EX_ORDER) {
+      if (selErr.has(code)) setChip(EX_CHIP[code], 'bad', EX_NAMES[code], 'error');
+      else {
+        setChip(EX_CHIP[code], '', EX_NAMES[code], 'not selected');
+        const el = document.getElementById(EX_CHIP[code]);
+        if (el) el.title = EX_NAMES[code] + ' is not part of the current comparison.';
+      }
+    }
+    setChip('chipToken', 'bad', 'Token check', 'no data');
+    setChip('chipActivity', 'bad', 'Activity', 'no data');
+    const msg = pack && pack.error ? (pack.error.message || String(pack.error)) : 'No data';
+    $('#errorMsg').textContent = 'Unable to load ' + marketLabel(state.tab) + ' data.';
+    $('#errorDetail').style.display = 'block';
+    $('#errorDetail').textContent = msg;
+    $('#stats').style.display = 'none';
+    show('error');
+    return;
+  }
+
+  const d = pack.d;
+  const sel = new Set((d.exchanges && d.exchanges.length) ? d.exchanges : state.exchanges);
+  const pairCounts = { bo: d.bigonePairs, bn: d.binancePairs, by: d.bybitPairs };
+  for (const code of EX_ORDER) {
+    const chipId = EX_CHIP[code];
+    const chipEl = document.getElementById(chipId);
+    if (!sel.has(code)) {
+      setChip(chipId, '', EX_NAMES[code], 'not selected');
+      if (chipEl) chipEl.title = EX_NAMES[code] + ' is not part of the current comparison.';
+    } else if (code === 'by' && !d.bybitAvailable) {
+      setChip(chipId, 'bad', 'Bybit', 'unavailable');
+      if (chipEl) chipEl.title = 'Bybit feed is unavailable right now; showing the other selected exchange(s) only.';
+    } else {
+      setChip(chipId, 'ok', EX_NAMES[code], pairCounts[code] + ' USDT pairs');
+      if (chipEl) chipEl.title = 'Pairs must be listed on every selected exchange (' +
+        [...sel].map(c => EX_NAMES[c]).join(', ') + ').';
+    }
+  }
+
+  // Hide price columns / stat boxes for exchanges outside the selection.
+  const tbl = $('#table');
+  tbl.classList.toggle('hide-bo', !sel.has('bo'));
+  tbl.classList.toggle('hide-bn', !sel.has('bn'));
+  tbl.classList.toggle('hide-by', !sel.has('by'));
+  const boxFor = { bn: 'statBoxBinance', bo: 'statBoxBigone', by: 'statBoxBybit' };
+  for (const code of EX_ORDER) {
+    const box = document.getElementById(boxFor[code]);
+    if (box) box.style.display = sel.has(code) ? '' : 'none';
+  }
+
+  const tc = d.tokenCheck;
+  const tokenChip = document.getElementById('chipToken');
+  if (tc && tc.available) {
+    setChip('chipToken', 'ok', 'Token check',
+      tc.verified + ' verified' + (tc.rejected ? ' · ' + tc.rejected + ' excluded' : ''));
+    if (tokenChip) {
+      const selNames = [...sel].map(c => EX_NAMES[c]);
+      tokenChip.title = tc.rejected
+        ? 'Excluded (same ticker, different token on a selected exchange): ' + tc.excluded.map(x => x.pair).join(', ')
+        : 'Every pair below was verified as the same token on ' + selNames.join(', ') + '.' +
+          (sel.has('by') && tc.bybitAvailable === false ? ' Bybit token bridge is temporarily unavailable.' : '');
+    }
+  } else {
+    setChip('chipToken', 'bad', 'Token check', 'unavailable');
+    if (tokenChip) tokenChip.title = (tc && tc.reason) || 'Token identity metadata is unavailable right now.';
+  }
+
+  const ac = d.activityCheck;
+  const actChip = document.getElementById('chipActivity');
+  if (ac && ac.available) {
+    setChip('chipActivity', 'ok', 'Activity ≤' + ac.windowMinutes + 'm',
+      ac.active + ' active' + (ac.inactive ? ' · ' + ac.inactive + ' idle' : ''));
+    if (actChip) {
+      actChip.title = ac.inactive
+        ? 'Hidden (no trade in the last ' + ac.windowMinutes + ' min): ' +
+          ac.excluded.map(x => x.pair).join(', ')
+        : (ac.note
+            ? ac.note
+            : 'Every pair below traded within the last ' + ac.windowMinutes + ' minutes on every selected exchange.');
+    }
+  } else if (ac && ac.checking) {
+    setChip('chipActivity', '', 'Activity ≤' + (ac.windowMinutes || 5) + 'm',
+      '<span class="spinner"></span> checking');
+    if (actChip) actChip.title = 'Scanning recent trades; idle pairs drop out on the next refresh.';
+  } else {
+    setChip('chipActivity', 'bad', 'Activity', 'starting');
+    if (actChip) actChip.title = 'Activity check has not completed yet.';
+  }
+
+  const hide = $('#chkOutliers').checked;
+  let hidden = 0;
+  const rows = [];
+  for (const r of (d.shared || [])) {
+    const bn = num(r.bn), bo = num(r.bo), by = num(r.by);
+    if (sel.has('bo') && !(bo > 0)) continue;
+    if (sel.has('bn') && !(bn > 0)) continue;
+    if (sel.has('by') && d.bybitAvailable && !(by > 0)) continue;
+    const prices = [
+      sel.has('bo') ? bo : null,
+      sel.has('bn') ? bn : null,
+      sel.has('by') ? by : null,
+    ].filter(p => p > 0);
+    if (prices.length < 2) continue;
+    const lo = Math.min(...prices), hi = Math.max(...prices);
+    const spread = ((hi - lo) / lo) * 100;
+    if (hide && spread > 50) { hidden++; continue; }
+    rows.push({ pair: r.pair, bn, bo, by, spread });
+  }
+  sortRows(rows);
+
+  let cheapB = 0, cheapG = 0, cheapY = 0, maxSpread = 0;
+  for (const r of rows) {
+    const candidates = [
+      ['bigone', 'BigONE', r.bo],
+      ['binance', 'Binance', r.bn],
+      ['bybit', 'Bybit', r.by],
+    ].filter(c => c[2] > 0);
+    const lo = Math.min(...candidates.map(c => c[2]));
+    const winners = candidates.filter(c => c[2] === lo);
+    const cheaper = winners.length === candidates.length ? 'eq' : winners[0][0];
+    if (cheaper === 'binance') cheapB++;
+    else if (cheaper === 'bigone') cheapG++;
+    else if (cheaper === 'bybit') cheapY++;
+    maxSpread = Math.max(maxSpread, r.spread);
+
+    const base = r.pair.replace(/-USDT$/i, '');
+    const spot = state.tab === 'spot';
+    const boUrl = spot
+      ? 'https://big.one/en/trade/' + r.pair
+      : 'https://big.one/contract/trade/' + base + 'USDT';
+    const bnUrl = spot
+      ? 'https://www.binance.com/en/trade/' + base + '_USDT?type=spot'
+      : 'https://www.binance.com/en/futures/' + base + 'USDT';
+    const byUrl = spot
+      ? 'https://www.bybit.com/en/trade/usdt/' + base + 'USDT'
+      : 'https://www.bybit.com/en/trade/usdt/perpetual/' + base + 'USDT';
+    const cls = r.spread >= 0.5 ? 'up' : 'eq';
+    const cheapCls = cheaper;
+    const cheapTxt = cheaper === 'binance' ? 'Binance' : cheaper === 'bigone' ? 'BigONE' : cheaper === 'bybit' ? 'Bybit' : 'Equal';
+    const byCell = r.by > 0
+      ? '<span class="exch by">BY</span><a class="price" href="' + byUrl + '" target="_blank" rel="noopener" title="Open on Bybit">' + money(r.by) + '</a>'
+      : '<span class="muted">—</span>';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><span class="pair"><span class="base">' + base + '</span>' +
+        '<span class="quote">/USDT</span></span></td>' +
+      '<td class="col-bo" style="text-align:right"><span class="exch bo">BO</span>' +
+        '<a class="price" href="' + boUrl + '" target="_blank" rel="noopener" title="Open on BigONE">' + money(r.bo) + '</a></td>' +
+      '<td class="col-bn" style="text-align:right"><span class="exch bn">BN</span>' +
+        '<a class="price" href="' + bnUrl + '" target="_blank" rel="noopener" title="Open on Binance">' + money(r.bn) + '</a></td>' +
+      '<td class="col-by" style="text-align:right">' + byCell + '</td>' +
+      '<td style="text-align:right"><span class="spread ' + cls + '" title="Highest minus lowest across the exchanges">' + r.spread.toFixed(2) + '%</span></td>' +
+      '<td style="text-align:right"><span class="cheap ' + cheapCls + '">' + cheapTxt + '</span></td>';
+    tbody.appendChild(tr);
+  }
+
+  $('#statCommon').textContent = rows.length;
+  $('#statSpread').textContent = rows.length ? maxSpread.toFixed(2) + '%' : '—';
+  $('#statBinance').textContent = cheapB;
+  $('#statBigone').textContent = cheapG;
+  const statBybitEl = $('#statBybit');
+  if (statBybitEl) statBybitEl.textContent = cheapY;
+  $('#count').textContent = rows.length + ' shared ' + marketLabel(state.tab).toLowerCase() + ' USDT pairs' +
+    (hidden ? ' (' + hidden + ' outlier' + (hidden > 1 ? 's' : '') + ' hidden)' : '') +
+    (ac && ac.inactive ? ' · ' + ac.inactive + ' idle hidden' : '');
+  $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+  show(rows.length ? 'table' : 'empty');
+  applyFilter();
+}
+
+function applyFilter() {
+  const q = ($('#search').value || '').toLowerCase().trim();
+  $$('#tbody tr').forEach(tr => {
+    const sym = tr.querySelector('.pair').textContent.toLowerCase();
+    tr.style.display = (!q || sym.includes(q)) ? '' : 'none';
+  });
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (history.replaceState) history.replaceState(null, '', '?ex=' + exQuery() + '#' + tab);
+  render();
+}
+
+function startAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  if ($('#chkAuto').checked) {
+    autoTimer = setInterval(() => { if (!state.loading) load(); }, 10000);
+  }
+}
+let autoTimer = null;
+
+/* ---------------- surface unexpected errors instead of a silent dead page ---------------- */
+function fatal(msg) {
+  const box = $('#error');
+  if (!box) return;
+  $('#errorMsg').textContent = 'Unexpected error';
+  $('#errorDetail').style.display = 'block';
+  $('#errorDetail').textContent = String(msg);
+  $('#stats').style.display = 'none';
+  box.style.display = 'block';
+}
+window.addEventListener('error', e => fatal(e.message));
+window.addEventListener('unhandledrejection', e => fatal((e.reason && e.reason.message) || e.reason));
+
+/* ---------------- wiring ---------------- */
+$('#btnRefresh').addEventListener('click', load);
+$('#chkAuto').addEventListener('change', startAuto);
+$('#chkOutliers').addEventListener('change', render);
+$('#search').addEventListener('input', applyFilter);
+$('#sortSpread').addEventListener('change', render);
+$('#exSel').addEventListener('change', e => {
+  state.exchanges = parseExchanges(e.target.value);
+  e.target.value = state.exchanges.join(',');
+  if (history.replaceState) {
+    history.replaceState(null, '', '?ex=' + exQuery() + '#' + state.tab);
+  }
+  const retry = () => { if (state.loading) setTimeout(retry, 600); else load(); };
+  retry();
+});
+$$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+/* init */
+$('#exSel').value = state.exchanges.join(',');
+setTab(state.tab);
+load();
+startAuto();
+</script>
+</body>
+</html>
